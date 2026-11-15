@@ -2,6 +2,7 @@ import { Router } from 'express';
 import bcrypt from 'bcrypt';
 import { randomUUID } from 'crypto';
 import { findUserByEmail, createUser } from '../util/userStore.js';
+import { requireAuth } from '../middleware/requireAuth.js';
 
 const router = Router();
 
@@ -107,5 +108,14 @@ router.post('/login', async (req, res) => {
     });
 });
 
+router.get('/me', requireAuth, (req, res) => {
+    return res.send({
+        data: {
+            id: req.user.id,
+            email: req.user.email,
+            role: req.user.role
+        }
+    });
+});
 
 export default router;
