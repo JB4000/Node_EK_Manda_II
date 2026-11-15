@@ -1,0 +1,35 @@
+import 'dotenv/config';
+import express from 'express';
+import session from 'express-session';
+import authRouter from './routers/authRouter.js';
+
+const app = express();
+
+if (!process.env.SESSION_KEY) {
+    throw new Error('SESSION_KEY is missing');
+}
+
+app.use(express.json());
+
+app.use(session({
+    secret: process.env.SESSION_KEY,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: false
+    }
+}));
+
+app.use('/api/auth', authRouter);
+
+const PORT = process.env.PORT ?? 8080;
+
+app.listen(PORT, (error) => {
+    if (error) {
+        console.log('The server encountered an error:', error);
+        return;
+    }
+    console.log('Server is running on port:', PORT);
+});

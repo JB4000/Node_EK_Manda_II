@@ -1,0 +1,111 @@
+import { Router } from 'express';
+import bcrypt from 'bcrypt';
+import { randomUUID } from 'crypto';
+import { findUserByEmail, createUser } from '../util/userStore.js';
+
+const router = Router();
+
+router.post('/signup', async (req, res) => {
+    const { email, password } = req.body;
+
+    if (typeof email !== 'string' || typeof password !== 'string') {
+        return res.status(400).send({
+            errorMessage: 'Email and password are required'
+        });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (!normalizedEmail || password.length < 8) {
+        return res.status(400).send({
+            errorMessage: 'Enter a valid email and a password of at least 8 characters'
+        });
+    }
+
+    const existingUser = await findUserByEmail(normalizedEmail);
+
+    if (existingUser) {
+        return res.status(409).send({
+            errorMessage: 'Unable to create account with these details'
+        });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 12);
+
+    const user = {
+        id: randomUUID(),
+        email: normalizedEmail,
+        passwordHash,
+        role: 'user'
+    };
+
+    await createUser(user);
+
+    return res.status(201).send({
+        data: {
+            id: user.id,
+            email: user.email,
+            role: user.role
+        }
+    });
+});
+
+router.post('/login', async (req, res) => {
+    const { email, password } = req.body;
+
+    if (typeof email !== 'string' || typeof password !== 'string') {
+        return res.status(400).send({
+            errorMessage: 'Email and password are required'
+        });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const user = await findUserByEmail(normalizedEmail);
+
+    if (!user) {
+        return res.status(401).send({
+            errorMessage: 'Invalid email or password'
+        });
+    }
+
+    const passwordMatches = await bcrypt.compare(
+        password,
+        user.passwordHash
+    );
+
+    if (!passwordMatches) {
+        return res.status(401).send({
+            errorMessage: 'Invalid email or password'
+        });
+    }
+
+    req.session.regenerate((error) => {
+        if (error) {
+            return res.status(500).send({
+                errorMessage: 'Could not create session'
+            });
+        }
+
+        req.session.userId = user.id;
+
+        req.session.save((error) => {
+            if (error) {
+                return res.status(500).send({
+                    errorMessage: 'Could not save session'
+                });
+            }
+
+            return res.send({
+                data: {
+                    id: user.id,
+                    email: user.email,
+                    role: user.role
+                }
+            });
+        });
+    });
+});
+
+
+export default router;
