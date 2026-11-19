@@ -3,6 +3,7 @@ import express from 'express';
 import session from 'express-session';
 import authRouter from './routers/authRouter.js';
 import { seedAdmin } from './util/seedAdmin.js';
+import helmet from 'helmet';
 
 const app = express();
 
@@ -22,6 +23,8 @@ app.use(session({
         secure: false
     }
 }));
+
+app.use(helmet());
 
 app.use('/api/auth', authRouter);
 
