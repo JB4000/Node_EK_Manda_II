@@ -3,6 +3,7 @@ import bcrypt from 'bcrypt';
 import { randomUUID } from 'crypto';
 import { findUserByEmail, createUser } from '../util/userStore.js';
 import { requireAuth } from '../middleware/requireAuth.js';
+import { requireRole } from '../middleware/requireRole.js';
 
 const router = Router();
 
@@ -133,6 +134,14 @@ router.post('/logout', requireAuth, (req, res) => {
                 message: 'Logged out successfully'
             }
         });
+    });
+});
+
+router.get('/admin', requireAuth, requireRole('admin'), (req, res) => {
+    return res.send({
+        data: {
+            message: 'Welcome, administrator'
+        }
     });
 });
 

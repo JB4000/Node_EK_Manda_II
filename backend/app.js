@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import session from 'express-session';
 import authRouter from './routers/authRouter.js';
+import { seedAdmin } from './util/seedAdmin.js';
 
 const app = express();
 
@@ -23,6 +24,8 @@ app.use(session({
 }));
 
 app.use('/api/auth', authRouter);
+
+await seedAdmin();
 
 const PORT = process.env.PORT ?? 8080;
 
