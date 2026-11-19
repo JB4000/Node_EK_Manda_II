@@ -4,6 +4,7 @@ import { randomUUID } from 'crypto';
 import { findUserByEmail, createUser } from '../util/userStore.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { requireRole } from '../middleware/requireRole.js';
+import { loginLimiter } from '../middleware/loginLimiter.js';
 
 const router = Router();
 
@@ -52,7 +53,7 @@ router.post('/signup', async (req, res) => {
     });
 });
 
-router.post('/login', async (req, res) => {
+router.post('/login', loginLimiter, async (req, res) => {
     const { email, password } = req.body;
 
     if (typeof email !== 'string' || typeof password !== 'string') {
