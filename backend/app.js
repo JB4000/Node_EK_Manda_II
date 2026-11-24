@@ -4,6 +4,7 @@ import session from 'express-session';
 import authRouter from './routers/authRouter.js';
 import { seedAdmin } from './util/seedAdmin.js';
 import helmet from 'helmet';
+import { requireTrustedOrigin } from './middleware/requireTrustedOrigin.js';
 
 const app = express();
 
@@ -25,6 +26,8 @@ app.use(session({
 }));
 
 app.use(helmet());
+
+app.use(requireTrustedOrigin);
 
 app.use('/api/auth', authRouter);
 
