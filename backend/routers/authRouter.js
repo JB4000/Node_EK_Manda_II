@@ -5,6 +5,7 @@ import { findUserByEmail, createUser } from '../util/userStore.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { loginLimiter } from '../middleware/loginLimiter.js';
+import { sendEmail } from '../util/emailService.js';
 
 const router = Router();
 
@@ -43,6 +44,16 @@ router.post('/signup', async (req, res) => {
     };
 
     await createUser(user);
+
+    try {
+        await sendEmail(
+            user.email,
+            'Welcome!',
+            'Your account has been created successfully.'
+        );
+    } catch (error) {
+        console.error('Could not send welcome email:', error.message);
+    }
 
     return res.status(201).send({
         data: {
