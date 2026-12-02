@@ -1,14 +1,32 @@
-const users = [];
+import db from '../database/connection.js';
 
 export async function findUserByEmail(email) {
-    return users.find((user) => user.email === email);
+    return db.prepare(`
+        SELECT id, email, password_hash AS passwordHash, role
+        FROM users
+        WHERE email = ?
+    `).get(email);
 }
 
 export async function findUserById(id) {
-    return users.find((user) => user.id === id);
+    return db.prepare(`
+        SELECT id, email, password_hash AS passwordHash, role
+        FROM users
+        WHERE id = ?
+    `).get(id);
 }
 
 export async function createUser(user) {
-    users.push(user);
-    return user;
+    const result = db.prepare(`
+        INSERT INTO users (id, email, password_hash, role)
+        VALUES (?, ?, ?, ?)
+        ON CONFLICT(email) DO NOTHING
+    `).run(
+        user.id,
+        user.email,
+        user.passwordHash,
+        user.role
+    );
+
+    return result.changes === 1 ? user : undefined;
 }

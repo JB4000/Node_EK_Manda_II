@@ -43,7 +43,13 @@ router.post('/signup', async (req, res) => {
         role: 'user'
     };
 
-    await createUser(user);
+    const createdUser = await createUser(user);
+
+    if (!createdUser) {
+        return res.status(409).send({
+            errorMessage: 'Unable to create account with these details'
+        });
+    }
 
     try {
         await sendEmail(
